@@ -22,10 +22,7 @@ import Footer from '../components/Footer';
 import ContactForm from '../components/ContactForm';
 import SEO from '../components/SEO';
 
-// =========================================================
-// DIRECTOR PHOTO URL (Yahan Deependra Sir ki photo URL dal dena)
-// =========================================================
-const DIRECTOR_IMAGE = "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=85&w=800";
+const DIRECTOR_IMAGE = "https://res.cloudinary.com/ppkvzeli/image/upload/v1796029502/Final_DP.webp";
 
 // Balanced Global Education Icons for the Cinematic Intro
 const eduIconList = [
@@ -142,7 +139,8 @@ const partnerLogos = [
   {
     name: "Avanza Training Academy",
     slug: "avanza-training-academy",
-    logo: "https://res.cloudinary.com/ppkvzeli/image/upload/v1795079938/gabriel-bajada-malta-avanza-training-academy-logo-primary-jpg.webp"
+    logo: "https://res.cloudinary.com/ppkvzeli/image/upload/v1795079938/gabriel-bajada-malta-avanza-training-academy-logo-primary-jpg.webp",
+    scaleClass: "scale-125 md:scale-135 group-hover:scale-130 md:group-hover:scale-140"
   },
   {
     name: "Uniplural Academy",
@@ -841,7 +839,9 @@ const AboutUs = () => {
                   <img
                     src={partner.logo}
                     alt={`${partner.name} Logo`}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                    className={`max-h-full max-w-full object-contain transition-transform duration-300 ${
+                      partner.scaleClass || 'group-hover:scale-105'
+                    }`}
                   />
                 </div>
                 <span className="text-sm font-extrabold text-[#0f2547] group-hover:text-red-600 transition-colors text-center leading-snug">

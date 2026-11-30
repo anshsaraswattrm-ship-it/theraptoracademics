@@ -134,7 +134,7 @@ const FreeCounselling = () => {
             </h1>
 
             <p className="text-blue-100/85 text-sm sm:text-base md:text-lg max-w-2xl leading-relaxed">
-              Share your academic profile, target intake, and preferred programme for 2027 Malta admissions—get clear guidance on eligibility, study gaps, no-IELTS pathways, and tuition-after-visa options.
+              Share your academic profile, target intake, and preferred programme for 2027 Malta admissions-get clear guidance on eligibility, study gaps, no-IELTS pathways, and tuition-after-visa options.
             </p>
           </motion.div>
 

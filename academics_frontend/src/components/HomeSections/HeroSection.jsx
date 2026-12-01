@@ -294,7 +294,7 @@ import { CheckCircle2, Plane, Zap, ShieldCheck, DollarSign } from 'lucide-react'
 import { FaArrowRight, FaUniversity } from 'react-icons/fa';
 
 const TRA_OFFER_BANNER =
-  'https://res.cloudinary.com/ppkvzeli/image/upload/v1796025168/TRA_Offer_Banner_1200x1250.webp';
+  'https://res.cloudinary.com/ppkvzeli/image/upload/v1796106663/TRA_Offer_Banner_1200x1250.webp';
 
 // THREE.JS / R3F / DREI 3D FLUID METALLIC ORB
 const MorphingRaptorOrb = () => {

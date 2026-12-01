@@ -223,7 +223,7 @@ const AnniversaryPopup = () => {
                           className="text-xs sm:text-base text-blue-100/90 leading-relaxed"
                         >
                           To celebrate <strong className="text-white">10 Years of The Raptor Academics</strong>, we are waiving the <strong className="text-white">College Application Fee</strong> for every student from{' '}
-                          <strong className="text-amber-300 whitespace-nowrap">1 Dec to 10 Dec!</strong>
+                          <strong className="text-amber-300 whitespace-nowrap">1 Dec to 11 Dec!</strong>
                         </motion.p>
                       ) : (
                         <motion.p
@@ -235,7 +235,7 @@ const AnniversaryPopup = () => {
                           className="text-xs sm:text-base text-blue-100/90 leading-relaxed"
                         >
                           The Raptor Academics ke <strong className="text-white">10 Saal Poore Hone</strong> ki khushi mein, hum{' '}
-                          <strong className="text-amber-300 whitespace-nowrap">1 Dec se 10 Dec</strong> tak kisi bhi student se <strong className="text-white">College Application Fee nahi lenge!</strong>
+                          <strong className="text-amber-300 whitespace-nowrap">1 Dec se 11 Dec</strong> tak kisi bhi student se <strong className="text-white">College Application Fee nahi lenge!</strong>
                         </motion.p>
                       )}
                     </AnimatePresence>
@@ -245,7 +245,7 @@ const AnniversaryPopup = () => {
                 <div className="bg-white/10 backdrop-blur-md border border-amber-300/35 rounded-2xl p-3 sm:p-5 space-y-2 sm:space-y-3">
                   <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3">
                     <span className="bg-red-600 text-white text-[11px] sm:text-sm font-black px-3 sm:px-3.5 py-1 rounded-xl shadow">
-                      1st Dec – 10th Dec 2026
+                      1st Dec – 11th Dec 2026
                     </span>
                     <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-xl">
                       Save €150 – €350 Instantly
@@ -291,14 +291,14 @@ const AnniversaryPopup = () => {
                 </div>
 
                 <p className="text-[10px] sm:text-[11px] text-blue-200/60">
-                  *T&amp;C Apply. Valid exclusively for applications submitted between 1st Dec &amp; 10th Dec.
+                  *T&amp;C Apply. Valid exclusively for applications submitted between 1st Dec &amp; 11th Dec.
                 </p>
               </div>
 
               {/* Bottom Gold Shimmer Strip */}
               <div className="bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-[#0b1930] text-center py-1.5 sm:py-2 px-3 sm:px-4 font-black text-[9.5px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.18em] flex items-center justify-center gap-1.5 sm:gap-2 relative z-20">
                 <Sparkles size={12} className="shrink-0 sm:w-3.5 sm:h-3.5" />
-                <span className="truncate">Zero College Application Fee • 1st Dec – 10th Dec</span>
+                <span className="truncate">Zero College Application Fee • 1st Dec – 11th Dec</span>
                 <Sparkles size={12} className="shrink-0 sm:w-3.5 sm:h-3.5" />
               </div>
             </motion.div>

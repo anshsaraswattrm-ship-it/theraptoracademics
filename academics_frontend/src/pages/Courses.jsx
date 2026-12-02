@@ -247,35 +247,82 @@ const extractDuration = (course, collegeName = '') => {
 };
 
 const extractFeeInfo = (course, college) => {
-  const courseFeeItem = course?.keyDetails?.find((d) => /fee|tuition/i.test(d.label));
-  const feeStructItem =
-    course?.feeStructure?.find((f) => /non-eu|tuition|course|total|program/i.test(f.category)) ||
-    course?.feeStructure?.[0];
+  const courseFeeItems = (course?.keyDetails || []).filter((d) =>
+    /fee|tuition|non-eu/i.test(`${d.label} ${d.value}`)
+  );
+  const nonEuFeeStruct = (course?.feeStructure || []).find((f) =>
+    /non[-\s]*eu|international/i.test(`${f.category} ${f.amount}`)
+  );
+  const defaultFeeStruct =
+    (course?.feeStructure || []).find((f) =>
+      /tuition|course|total|program/i.test(f.category)
+    ) || course?.feeStructure?.[0];
 
-  const rawText = to2027(
-    courseFeeItem?.value ||
-      feeStructItem?.amount ||
+  const primaryRaw = to2027(
+    courseFeeItems[0]?.value ||
+      nonEuFeeStruct?.amount ||
+      defaultFeeStruct?.amount ||
       college?.highlights?.tuitionFeeSummary ||
       'Contact Jaipur Desk'
   );
 
-  const nonEuMatch = rawText.match(/Non-EU[^€]*?(€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?)/i);
-  const euroMatches = rawText.match(/€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?/gi);
+  // Combine all fee text sources so Non-EU rate is always found even if stored in feeStructure
+  const combinedFeePool = to2027(
+    [
+      ...courseFeeItems.map((d) => `${d.label}: ${d.value}`),
+      ...(course?.feeStructure || []).map((f) => `${f.category}: ${f.amount}`),
+      college?.highlights?.tuitionFeeSummary || ''
+    ]
+      .filter(Boolean)
+      .join(' | ')
+  );
 
-  const headline = nonEuMatch
-    ? nonEuMatch[1].replace(/\s+/g, ' ').trim()
-    : euroMatches
-    ? euroMatches[0].replace(/\s+/g, ' ').trim()
-    : rawText.split('|')[0].trim();
+  const euroRegex = /€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?/i;
+
+  // 1. Check explicit Non-EU rate across all fee sources
+  const nonEuAfterLabel = combinedFeePool.match(
+    /Non[-\s]*EU[^€|;]*?(€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?)/i
+  );
+  const nonEuBeforeLabel = combinedFeePool.match(
+    /(€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?)\s*\(?\s*Non[-\s]*EU/i
+  );
+
+  let headline = '';
+
+  if (nonEuAfterLabel) {
+    headline = nonEuAfterLabel[1].replace(/\s+/g, ' ').trim();
+  } else if (nonEuBeforeLabel) {
+    headline = nonEuBeforeLabel[1].replace(/\s+/g, ' ').trim();
+  } else {
+    // 2. If EU vs Non-EU amounts exist without explicit Non-EU tag on the higher value, pick the Non-EU (higher) tuition figure
+    const allEuros = (primaryRaw.match(/€\s?[\d,]+(?:\s*\/?\s*(?:Yr|Year|per year))?/gi) || []).map(
+      (str) => ({
+        text: str.replace(/\s+/g, ' ').trim(),
+        num: Number(str.replace(/[^\d]/g, '')) || 0
+      })
+    );
+
+    if (allEuros.length > 1 && /\beu\b/i.test(primaryRaw)) {
+      allEuros.sort((a, b) => b.num - a.num);
+      headline = allEuros[0].text;
+    } else if (allEuros.length > 0) {
+      headline = allEuros[0].text;
+    } else {
+      const poolMatch = combinedFeePool.match(euroRegex);
+      headline = poolMatch
+        ? poolMatch[0].replace(/\s+/g, ' ').trim()
+        : primaryRaw.split('|')[0].trim();
+    }
+  }
 
   const payAfterVisa =
-    /after\s*visa/i.test(rawText) ||
+    /after\s*visa/i.test(combinedFeePool) ||
     /after\s*visa/i.test(college?.highlights?.tuitionFeeSummary || '') ||
     /after\s*offer/i.test(college?.highlights?.applicationFee || '');
 
   return {
     headline,
-    fullText: rawText,
+    fullText: primaryRaw,
     payAfterVisa
   };
 };

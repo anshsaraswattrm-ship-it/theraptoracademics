@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fa';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 
 const FreeCounselling = () => {
   const [formData, setFormData] = useState({
@@ -109,6 +110,11 @@ const FreeCounselling = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans">
+      <SEO
+        title="Free Study Abroad Counselling | The Raptor Academics"
+        description="Get free study abroad counselling from The Raptor Academics. Explore universities, courses, admissions and student visa guidance. Book your consultation today!"
+      />
+
       <Navbar />
 
       {/* HERO BANNER */}

@@ -2383,6 +2383,7 @@ import {
 } from 'react-icons/fa';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 import { institutionsData } from '../data/institutionsData';
 import logo from '../assets/logo.png';
 
@@ -3855,6 +3856,10 @@ const Institutions = () => {
 
   return (
     <div className="min-h-screen bg-[#f1f5f9] font-sans print:bg-white">
+      <SEO
+        title="Colleges & Institutions in Malta | The Raptor Academics"
+        description="Explore colleges and educational institutions in Malta, their programmes and study options. Compare institutions and get guidance from The Raptor Academics."
+      />
       <div className="print:hidden">
         <Navbar />
       </div>

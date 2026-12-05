@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theraptoracademics.com/sitemap.xml

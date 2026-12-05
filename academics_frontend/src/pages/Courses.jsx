@@ -19,6 +19,7 @@ import {
 } from 'react-icons/fa';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 import { institutionsData } from '../data/institutionsData';
 
 const COLLEGE_IMAGES = {
@@ -653,6 +654,11 @@ const Courses = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans">
+      <SEO
+        title="Study Abroad Courses for Indian Students | The Raptor Academics"
+        description="Explore nursing, business, IT, hospitality and management courses abroad. Get expert guidance on course selection, university admissions and applications."
+      />
+
       <Navbar />
 
       <section className="relative pt-36 pb-20 md:pt-44 md:pb-24 bg-[#0b1930] text-white overflow-hidden px-4 md:px-10">

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FileText, CheckSquare, CreditCard, AlertCircle, Gavel } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 
 const termsSections = [
   {
@@ -35,6 +36,11 @@ const termsSections = [
 const TermsAndConditions = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans overflow-x-clip">
+      <SEO
+        title="Terms & Conditions | The Raptor Academics"
+        description="Read The Raptor Academics Terms and Conditions to understand the terms governing the use of our website, educational guidance and services."
+      />
+
       <Navbar />
 
       {/* Header */}

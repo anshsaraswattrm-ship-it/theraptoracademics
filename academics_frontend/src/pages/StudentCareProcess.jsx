@@ -17,6 +17,7 @@ import { FaArrowRight, FaWhatsapp } from 'react-icons/fa';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ContactForm from '../components/ContactForm';
+import SEO from '../components/SEO';
 
 const careTimeline = [
   {
@@ -77,10 +78,14 @@ const parentPromises = [
 const StudentCareProcess = () => {
   return (
     <div className="min-h-screen bg-white font-sans overflow-x-clip">
+      <SEO
+        title="Student Support & Care Process | The Raptor Academics"
+        description="Explore The Raptor Academics' student support process, including counselling, university selection, admission assistance and guidance throughout your study abroad journey."
+      />
       <Navbar />
 
       {/* ==========================================
-          1. HERO BANNER
+1. HERO BANNER
       ========================================== */}
       <section className="relative pt-36 pb-20 md:pt-44 md:pb-24 px-4 md:px-12 bg-gradient-to-b from-[#f8fafc] to-white border-b border-gray-100 overflow-hidden">
         <div className="absolute top-20 right-0 w-96 h-96 bg-red-100/50 rounded-full blur-[120px] pointer-events-none" />
@@ -142,7 +147,7 @@ const StudentCareProcess = () => {
       </section>
 
       {/* ==========================================
-          2. 5-PHASE END-TO-END STUDENT CARE TIMELINE
+2. 5-PHASE END-TO-END STUDENT CARE TIMELINE
       ========================================== */}
       <section className="py-20 md:py-28 px-4 md:px-12 bg-white">
         <div className="max-w-6xl mx-auto">
@@ -208,7 +213,7 @@ const StudentCareProcess = () => {
       </section>
 
       {/* ==========================================
-          3. OUR PROMISE TO PARENTS & STUDENTS (NAVY SECTION)
+3. OUR PROMISE TO PARENTS & STUDENTS (NAVY SECTION)
       ========================================== */}
       <section className="py-20 md:py-24 px-4 md:px-12 bg-[#0f2547] text-white">
         <div className="max-w-7xl mx-auto">
@@ -247,7 +252,7 @@ const StudentCareProcess = () => {
       </section>
 
       {/* ==========================================
-          4. CONTACT FORM & FOOTER
+4. CONTACT FORM & FOOTER
       ========================================== */}
       <ContactForm />
       <Footer />

@@ -35,8 +35,8 @@ const Blogs = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans">
       <SEO
-        title="Study Abroad & Malta Visa Blog (2027 Guides) | The Raptor Academics"
-        description="Read honest, research-backed guides on Study in Malta, 2027 intakes, Type D student visa documents, study gap letters, and affordable European study destinations."
+        title="Study Abroad Blogs, Guides & Updates | The Raptor Academics"
+        description="Explore study abroad blogs, Malta university guides, student visa updates, course information and expert tips to plan your overseas education journey with confidence."
         keywords="Study in Malta Blog, Malta Student Visa Guide 2027, Study Abroad Intakes 2027, Study Gap Malta Visa, The Raptor Academics Blog Jaipur"
       />
 

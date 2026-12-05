@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ShieldAlert, Scale, Globe, FileWarning, Building2 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 
 const disclaimerSections = [
   {
@@ -30,6 +31,11 @@ const disclaimerSections = [
 const Disclaimer = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans overflow-x-clip">
+      <SEO
+        title="Disclaimer | The Raptor Academics"
+        description="Read The Raptor Academics disclaimer covering website information, educational guidance, third-party references and limitations of liability."
+      />
+
       <Navbar />
 
       {/* Header */}

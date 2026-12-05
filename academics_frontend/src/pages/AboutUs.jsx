@@ -215,8 +215,8 @@ const AboutUs = () => {
           SEO META TAGS
       ========================================================= */}
       <SEO
-        title="About The Raptor Academics | Study Abroad Consultants Jaipur"
-        description="Get to know The Raptor Academics, a Jaipur-based overseas education consultancy helping Indian students explore Malta and European study opportunities."
+        title="About The Raptor Academics | Study Abroad Experts"
+        description="Learn about The Raptor Academics, established in 2016. Discover our experience in overseas education, university admissions, student visa guidance and personalised counselling."
         keywords="About The Raptor Academics, Study Abroad Consultants Jaipur, Malta Education Consultants Jaipur, Overseas Education Consultancy Mansarovar Jaipur, Deependra Singh Rathore"
       />
 

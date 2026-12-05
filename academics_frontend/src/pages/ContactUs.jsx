@@ -4,10 +4,16 @@ import { FaMapMarkerAlt, FaPhoneAlt, FaClock, FaCalendarAlt } from 'react-icons/
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ContactForm from '../components/ContactForm';
+import SEO from '../components/SEO';
 
 const ContactUs = () => {
   return (
     <div className="min-h-screen bg-gray-50 font-sans flex flex-col justify-between">
+      <SEO
+        title="Contact Study Abroad Consultants in Jaipur | The Raptor Academics"
+        description="Contact The Raptor Academics in Jaipur for study abroad counselling, university admissions and student visa guidance. Call us or book your consultation today."
+      />
+
       <div>
         <Navbar />
 

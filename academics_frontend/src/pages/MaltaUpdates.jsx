@@ -14,6 +14,7 @@ import {
 } from 'react-icons/fa';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 import { maltaUpdatesData } from '../data/maltaUpdatesData';
 
 const CATEGORIES = [
@@ -110,6 +111,10 @@ const ArticleReaderView = ({ article }) => {
 
   return (
     <div className="min-h-screen bg-[#f4f6fa] font-sans">
+      <SEO
+        title={article.seo.seoTitle}
+        description={article.seo.metaDescription}
+      />
       <Navbar />
 
       {/* TOP MSN-STYLE BREAKING TICKER BAR */}
@@ -505,10 +510,10 @@ const MaltaUpdates = () => {
   useSeoMeta({
     title: activeArticle
       ? activeArticle.seo.seoTitle
-      : 'Malta News & Updates 2027: Visa Fees, Living Cost & Education | The Raptor Academics',
+      : 'Malta Study & Visa Updates | The Raptor Academics',
     description: activeArticle
       ? activeArticle.seo.metaDescription
-      : 'Latest Malta student news and updates for 2027: Budget 2027 visa fees (Bill 15), student visa requirements, cost of living, and Malta education updates for Indian students.',
+      : 'Get the latest Malta study abroad, student visa, university admission and education updates for Indian students. Stay informed with The Raptor Academics.',
     keywords:
       'Malta news and updates, Malta student visa fees 2027, Malta cost of living, Malta education news, study in Malta'
   });
@@ -527,6 +532,10 @@ const MaltaUpdates = () => {
 
   return (
     <div className="min-h-screen bg-[#f4f6fa] font-sans">
+      <SEO
+        title="Malta Study & Visa Updates | The Raptor Academics"
+        description="Get the latest Malta study abroad, student visa, university admission and education updates for Indian students. Stay informed with The Raptor Academics."
+      />
       <Navbar />
 
       {/* MSN-STYLE EDITORIAL MASTHEAD */}

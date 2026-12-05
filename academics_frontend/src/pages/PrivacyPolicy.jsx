@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Lock, Database, Share2, UserCheck, Mail } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
 
 const privacySections = [
   {
@@ -30,6 +31,11 @@ const privacySections = [
 const PrivacyPolicy = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans overflow-x-clip">
+      <SEO
+        title="Privacy Policy | The Raptor Academics"
+        description="Read The Raptor Academics Privacy Policy to understand how we collect, use, store and protect your personal information when you use our website and services."
+      />
+
       <Navbar />
 
       {/* Header */}

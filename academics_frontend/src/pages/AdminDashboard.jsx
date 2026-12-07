@@ -25,6 +25,42 @@ const TABS = [
   { key: 'contacts', label: 'Contact Us Queries', icon: FaEnvelopeOpenText }
 ];
 
+const LABEL_MAP = {
+  visa: 'Visa Type',
+  intake: 'Preferred Intake',
+  firstName: 'First Name',
+  lastName: 'Last Name',
+  name: 'Full Name',
+  mobile: 'Mobile No',
+  contactNo: 'Contact / WhatsApp',
+  email: 'Email',
+  emailId: 'Email ID',
+  dob: 'Date of Birth',
+  gender: 'Gender',
+  address: 'Address / City',
+  country: 'Country',
+  countryPreferred: 'Country Preferred',
+  course: 'Course',
+  coursePreferred: 'Course Preferred',
+  institute: 'Institution',
+  program: 'Program',
+  branch: 'Counselling Mode',
+  workExperience: 'Work Experience',
+  educationBudget: 'Education Budget',
+  education: 'Education Details',
+  ielts: 'Language / IELTS Score',
+  optInScholarshipNews: 'Scholarship Updates',
+  createdAt: 'Submitted On',
+  updatedAt: 'Updated On'
+};
+
+const EDUCATION_LEVELS = [
+  { k: 'tenth', title: '10th Standard' },
+  { k: 'twelfth', title: '12th / Higher Secondary' },
+  { k: 'graduation', title: 'Graduation / Diploma' },
+  { k: 'other', title: 'Other / Post-Grad' }
+];
+
 const AdminDashboard = () => {
   const [token, setToken] = useState(() => sessionStorage.getItem('tra_admin_token') || '');
   const [passwordInput, setPasswordInput] = useState('');
@@ -42,7 +78,6 @@ const AdminDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  // Prevent search engines from indexing /admin
   useEffect(() => {
     document.title = 'Admin Dashboard | The Raptor Academics';
     let robotsMeta = document.querySelector('meta[name="robots"]');
@@ -136,7 +171,6 @@ const AdminDashboard = () => {
   const formatDate = (item) => {
     const raw = item.createdAt || item.submittedAt || item.date;
     if (!raw) {
-      // Fallback from MongoDB ObjectId timestamp
       if (item._id && item._id.length >= 8) {
         const ts = parseInt(item._id.substring(0, 8), 16) * 1000;
         return new Date(ts).toLocaleString('en-IN', {
@@ -186,7 +220,6 @@ const AdminDashboard = () => {
         extra: item.message || item.query || item.intake || 'Chatbot Lead'
       };
     }
-    // contacts
     return {
       name: item.name || `${item.firstName || ''} ${item.lastName || ''}`.trim() || 'N/A',
       phone: item.phone || item.mobile || '—',
@@ -233,9 +266,6 @@ const AdminDashboard = () => {
     URL.revokeObjectURL(url);
   };
 
-  // ==========================================
-  // LOGIN SCREEN
-  // ==========================================
   if (!token) {
     return (
       <div className="min-h-screen bg-[#0b1930] flex items-center justify-center p-4 font-sans">
@@ -251,7 +281,7 @@ const AdminDashboard = () => {
               The Raptor Academics
             </h1>
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Admissions & Leads Admin Panel
+              Admissions &amp; Leads Admin Panel
             </p>
           </div>
 
@@ -287,12 +317,8 @@ const AdminDashboard = () => {
     );
   }
 
-  // ==========================================
-  // MAIN DASHBOARD SCREEN
-  // ==========================================
   return (
     <div className="min-h-screen bg-[#f1f5f9] font-sans">
-      {/* Top Bar */}
       <header className="bg-[#0b1930] text-white px-4 md:px-10 py-5 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -326,7 +352,6 @@ const AdminDashboard = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 md:px-10 py-8 space-y-6">
-        {/* 4 Collection Summary Cards / Tabs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {TABS.map(({ key, label, icon: Icon }) => {
             const count = (leadsData[key] || []).length;
@@ -360,7 +385,6 @@ const AdminDashboard = () => {
           })}
         </div>
 
-        {/* Search & Export Toolbar */}
         <div className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
             <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
@@ -383,7 +407,6 @@ const AdminDashboard = () => {
           </button>
         </div>
 
-        {/* Leads Table */}
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
           {loading ? (
             <div className="p-12 text-center text-sm font-bold text-slate-500">
@@ -475,7 +498,6 @@ const AdminDashboard = () => {
         </div>
       </main>
 
-      {/* Full Record Inspector Modal */}
       {selectedRecord && (
         <div
           onClick={() => setSelectedRecord(null)}
@@ -483,7 +505,7 @@ const AdminDashboard = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col overflow-hidden"
+            className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col overflow-hidden"
           >
             <div className="bg-[#0f2547] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-black text-base">Complete Lead Profile</h3>
@@ -496,21 +518,130 @@ const AdminDashboard = () => {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-3 text-xs md:text-sm">
+            <div className="p-6 overflow-y-auto space-y-4 text-xs md:text-sm">
               {Object.entries(selectedRecord).map(([key, val]) => {
-                if (key === '__v') return null;
+                if (key === '_id' || key === '__v') return null;
+
+                const displayLabel =
+                  LABEL_MAP[key] ||
+                  key
+                    .replace(/([A-Z])/g, ' $1')
+                    .replace(/^./, (str) => str.toUpperCase());
+
+                if (key === 'education' && typeof val === 'object' && val !== null) {
+                  return (
+                    <div
+                      key={key}
+                      className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"
+                    >
+                      <span className="font-extrabold uppercase text-[11px] text-[#0f2547] block">
+                        {displayLabel}
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {EDUCATION_LEVELS.map(({ k, title }) => {
+                          const edu = val[k] || {};
+                          const hasAny =
+                            edu.subjectStream ||
+                            edu.score ||
+                            edu.universityBoard ||
+                            edu.startDate ||
+                            edu.endDate;
+
+                          return (
+                            <div
+                              key={k}
+                              className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-1"
+                            >
+                              <p className="font-extrabold text-[#0f2547] text-xs">{title}</p>
+                              {hasAny ? (
+                                <div className="text-[11px] text-slate-600 space-y-0.5">
+                                  {edu.subjectStream && (
+                                    <p>
+                                      <strong>Stream:</strong> {edu.subjectStream}
+                                    </p>
+                                  )}
+                                  {edu.score && (
+                                    <p>
+                                      <strong>Score:</strong> {edu.score}
+                                    </p>
+                                  )}
+                                  {edu.universityBoard && (
+                                    <p>
+                                      <strong>Board/Uni:</strong> {edu.universityBoard}
+                                    </p>
+                                  )}
+                                  {(edu.startDate || edu.endDate) && (
+                                    <p>
+                                      <strong>Period:</strong> {edu.startDate || '—'} to{' '}
+                                      {edu.endDate || '—'}
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-[11px] text-slate-400">Not provided</p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (key === 'ielts' && typeof val === 'object' && val !== null) {
+                  const { _id: _ignoreId, ...scores } = val;
+                  const entries = Object.entries(scores).filter(([, v]) => v);
+                  return (
+                    <div
+                      key={key}
+                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                    >
+                      <span className="font-extrabold uppercase text-[11px] text-slate-500">
+                        {displayLabel}
+                      </span>
+                      {entries.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {entries.map(([sKey, sVal]) => (
+                            <span
+                              key={sKey}
+                              className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-bold text-[#0f2547] capitalize"
+                            >
+                              {sKey}: {sVal}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 font-semibold">Not provided</span>
+                      )}
+                    </div>
+                  );
+                }
+
+                let formattedVal = '—';
+                if (typeof val === 'boolean') {
+                  formattedVal = val ? 'Yes' : 'No';
+                } else if (key === 'createdAt' || key === 'updatedAt') {
+                  formattedVal = formatDate(selectedRecord);
+                } else if (typeof val === 'object' && val !== null) {
+                  formattedVal =
+                    Object.entries(val)
+                      .filter(([k, v]) => k !== '_id' && v !== '' && v !== null && v !== undefined)
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(' • ') || '—';
+                } else if (val !== '' && val !== null && val !== undefined) {
+                  formattedVal = String(val);
+                }
+
                 return (
                   <div
                     key={key}
                     className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:justify-between gap-1"
                   >
                     <span className="font-extrabold uppercase text-[11px] text-slate-500">
-                      {key}
+                      {displayLabel}
                     </span>
-                    <span className="font-semibold text-[#0f2547] break-all sm:text-right">
-                      {typeof val === 'object' && val !== null
-                        ? JSON.stringify(val, null, 2)
-                        : String(val || '—')}
+                    <span className="font-semibold text-[#0f2547] break-words sm:text-right">
+                      {formattedVal}
                     </span>
                   </div>
                 );

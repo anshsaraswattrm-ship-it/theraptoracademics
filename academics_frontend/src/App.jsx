@@ -22,6 +22,7 @@ import Courses from './pages/Courses';
 import MaltaUpdates from './pages/MaltaUpdates';
 import BackToTop from './components/BackToTop';
 import AnniversaryPopup from './components/AnniversaryPopup';
+import AdminDashboard from './pages/AdminDashboard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -80,6 +81,7 @@ const App = () => {
           <Route path="/blogs/:slug" element={<BlogPost />} />
           <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/free-counselling" element={<FreeCounselling />} />
+          <Route path="/admin" element={<AdminDashboard />} />
 
           {/* Student Care & Legal Pages */}
           <Route path="/student-care-process" element={<StudentCareProcess />} />

@@ -34,7 +34,10 @@ app.get('/', (req, res) => {
 
 // Routes
 const formRoutes = require('./routes/formRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+
 app.use('/api', formRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Database Connection
 mongoose

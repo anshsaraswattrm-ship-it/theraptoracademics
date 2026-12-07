@@ -1,10 +1,8 @@
-// Backend: routes/adminRoutes.js (ya server.js mein add kar le)
-import express from 'express';
-import mongoose from 'mongoose';
+const express = require('express');
+const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// Simple Admin Password Middleware
 const verifyAdmin = (req, res, next) => {
   const adminKey = req.headers['x-admin-key'];
   const expectedKey = process.env.ADMIN_PASSWORD || 'RaptorAdmin@2027';
@@ -14,7 +12,6 @@ const verifyAdmin = (req, res, next) => {
   next();
 };
 
-// POST /api/admin/login -> Password verify karne ke liye
 router.post('/login', (req, res) => {
   const { password } = req.body;
   const expectedKey = process.env.ADMIN_PASSWORD || 'RaptorAdmin@2027';
@@ -24,7 +21,6 @@ router.post('/login', (req, res) => {
   return res.status(401).json({ success: false, message: 'Wrong admin password' });
 });
 
-// GET /api/admin/leads -> Chaaro collections ka data ek saath laane ke liye
 router.get('/leads', verifyAdmin, async (req, res) => {
   try {
     const db = mongoose.connection.db;
@@ -51,7 +47,6 @@ router.get('/leads', verifyAdmin, async (req, res) => {
   }
 });
 
-// DELETE /api/admin/leads/:collection/:id -> Duplicate / test entry delete karne ke liye
 router.delete('/leads/:collection/:id', verifyAdmin, async (req, res) => {
   try {
     const allowed = ['chatleads', 'contacts', 'counsellings', 'institutionapplications'];
@@ -68,4 +63,4 @@ router.delete('/leads/:collection/:id', verifyAdmin, async (req, res) => {
   }
 });
 
-export default router;
+module.exports = router;

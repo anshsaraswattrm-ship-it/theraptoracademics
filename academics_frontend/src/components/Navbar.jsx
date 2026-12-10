@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { FaPhoneAlt, FaInstagram, FaFacebookF, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa';
@@ -6,6 +6,22 @@ import logo from '../assets/logo.png';
 
 const PHONE_DISPLAY = '(+91) 72320 10105';
 const PHONE_LINK = 'tel:+917232010105';
+const OFFER_END_MS = new Date('2026-12-11T23:59:59+05:30').getTime();
+
+const getTimeLeft = () => {
+  const diff = OFFER_END_MS - Date.now();
+  if (diff <= 0) {
+    return { expired: true, days: '00', hours: '00', minutes: '00', seconds: '00' };
+  }
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+  return {
+    expired: false,
+    days: pad(diff / (1000 * 60 * 60 * 24)),
+    hours: pad((diff / (1000 * 60 * 60)) % 24),
+    minutes: pad((diff / (1000 * 60)) % 60),
+    seconds: pad((diff / 1000) % 60)
+  };
+};
 
 const socialLinks = [
   { name: 'Instagram', icon: FaInstagram, href: 'https://www.instagram.com/theraptoracademics?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw==', hover: 'hover:bg-gradient-to-tr hover:from-yellow-500 hover:via-red-500 hover:to-purple-600' },
@@ -16,7 +32,15 @@ const socialLinks = [
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeLeft(getTimeLeft());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const navLinks = [
     { label: 'Home', to: '/' },
@@ -35,6 +59,22 @@ const Navbar = () => {
 
   return (
     <div className="w-full fixed top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
+      {/* Top 10th Anniversary Offer Countdown Strip (Ends 11 Dec 2026, 11:59 PM IST) */}
+      {!timeLeft.expired && (
+        <div className="bg-[#0b1930] text-white px-3 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold border-b border-white/10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <span className="bg-red-600 text-white text-[11px] sm:text-xs uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+            10th Anniversary Offer
+          </span>
+          <span className="text-amber-300 uppercase tracking-wide">Ends In:</span>
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm">
+            <span className="bg-white/15 px-2 py-1 rounded-md">{timeLeft.days}d</span>:
+            <span className="bg-white/15 px-2 py-1 rounded-md">{timeLeft.hours}h</span>:
+            <span className="bg-white/15 px-2 py-1 rounded-md">{timeLeft.minutes}m</span>:
+            <span className="bg-red-600 px-2 py-1 rounded-md">{timeLeft.seconds}s</span>
+          </span>
+        </div>
+      )}
+
       <div className="px-2 sm:px-4 md:px-10 xl:px-10 py-2.5 flex justify-between items-center lg:grid lg:grid-cols-[1fr_auto_1fr] gap-3 md:gap-6">
 
         {/* Left: Mid-Sized Logo */}

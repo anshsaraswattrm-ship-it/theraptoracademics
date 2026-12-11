@@ -2761,6 +2761,8 @@ const parseTuitionSummaryBlocks = (summaryText = '') => {
   return { fullText: clean, cards, formattedLines };
 };
 
+const PRINT_WATERMARK_ITEMS = Array.from({ length: 48 });
+
 const CourseAccordion = ({ course, collegeName, isOpen, onToggle, onApplyCourse }) => {
   const isMbaCourse = /\bmba\b/i.test(course?.title || '');
   const displayTitle = formatCourseTitleForCollege(course.title, collegeName);
@@ -2771,7 +2773,7 @@ const CourseAccordion = ({ course, collegeName, isOpen, onToggle, onApplyCourse 
 
   return (
     <div
-      className={`rounded-2xl border transition-all duration-300 overflow-hidden bg-white print:border-slate-300 print:shadow-none print:mb-6 ${
+      className={`rounded-2xl border transition-all duration-300 overflow-hidden bg-white print:border-slate-300 print:shadow-none print:mb-5 ${
         isOpen
           ? 'border-[#0f2547] shadow-xl shadow-[#0f2547]/10'
           : 'border-slate-200 hover:border-slate-300 shadow-xs'
@@ -2830,14 +2832,14 @@ const CourseAccordion = ({ course, collegeName, isOpen, onToggle, onApplyCourse 
       </div>
 
       <div className={`${isOpen ? 'block' : 'hidden print:block'}`}>
-        <div className="p-6 md:p-8 space-y-8 border-t border-slate-200 bg-[#f8fafc]/70 print:bg-white">
+        <div className="p-6 md:p-8 space-y-8 border-t border-slate-200 bg-[#f8fafc]/70 print:bg-white print:p-5 print:space-y-5">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
             {course.overview && (
               <div className="xl:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-center">
                 <h5 className="font-extrabold text-[#0f2547] mb-2.5 flex items-center gap-2 text-sm uppercase tracking-wider">
                   <FaGraduationCap className="text-red-600" size={18} /> Course Overview
                 </h5>
-                <p className="text-slate-700 text-sm md:text-base leading-relaxed">
+                <p className="text-slate-700 text-sm md:text-base leading-relaxed text-justify">
                   {fmt(course.overview)}
                 </p>
               </div>
@@ -3066,7 +3068,7 @@ const CourseAccordion = ({ course, collegeName, isOpen, onToggle, onApplyCourse 
                 <FaClipboardCheck className="text-red-600" /> Assessment &amp; Grading Framework
               </h5>
               {course.assessmentSummary && (
-                <p className="text-slate-700 text-sm md:text-base leading-relaxed mb-4">
+                <p className="text-slate-700 text-sm md:text-base leading-relaxed mb-4 text-justify">
                   {fmt(course.assessmentSummary)}
                 </p>
               )}
@@ -3170,8 +3172,8 @@ const CourseAccordion = ({ course, collegeName, isOpen, onToggle, onApplyCourse 
 
           <div className="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-4 md:p-5 flex items-start gap-3.5 text-xs md:text-[13px] text-amber-950 leading-relaxed">
             <FaInfoCircle className="text-amber-600 mt-0.5 shrink-0" size={17} />
-            <div>
-              <strong className="font-extrabold uppercase tracking-wider text-amber-900 block mb-0.5">
+            <div className="text-justify">
+              <strong className="font-extrabold uppercase tracking-wider text-amber-900 block mb-0.5 text-left">
                 Important Information &amp; Source Disclaimer:
               </strong>
               The curriculum modules, tuition fee figures, and expected Schengen salary ranges displayed above are compiled from publicly available online sources, Google research, and institutional brochures for general reference only. Figures are indicative and not exact guarantees. Students and parents are strongly advised to independently research, verify current details directly on the official college website, and confirm the final 2027 offer letter terms before making any financial decision. <strong className="font-bold">The Raptor Academics</strong> holds no liability for third-party institutional updates or market salary variations.
@@ -3864,12 +3866,65 @@ const Institutions = () => {
         <Navbar />
       </div>
 
-      <table className="w-full border-collapse block print:table">
+      {/* PRINT-ONLY STYLES (ZERO IMPACT ON SCREEN UI) */}
+      <style>{`
+        @media print {
+          @page {
+            margin: 8mm 10mm;
+          }
+          html, body, #root {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          #institutions-print-table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            zoom: 0.85;
+          }
+          #institutions-print-table > thead > tr > td,
+          #institutions-print-table > tbody > tr > td,
+          #institutions-print-table > tfoot > tr > td {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 2px !important;
+            padding-right: 6px !important;
+            box-sizing: border-box !important;
+            overflow-wrap: break-word;
+          }
+          #institutions-print-table table tbody tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+        }
+      `}</style>
+
+      {/* PRINT-ONLY REPEATING COPYRIGHT WATERMARK ON EVERY PAGE */}
+      <div
+        aria-hidden="true"
+        className="hidden print:grid fixed inset-0 z-40 pointer-events-none select-none overflow-hidden grid-cols-3 gap-y-16 gap-x-8 p-6 opacity-[0.06]"
+      >
+        {PRINT_WATERMARK_ITEMS.map((_, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-center -rotate-24 text-sm font-black tracking-widest text-[#0f2547] whitespace-nowrap"
+          >
+            theraptoracademics.com
+          </div>
+        ))}
+      </div>
+
+      <table id="institutions-print-table" className="w-full border-collapse block print:table">
         <thead className="hidden print:table-header-group">
           <tr>
             <td>
-              <div className="border-b-2 border-[#0f2547] pb-4 mb-6 pt-1">
-                <div className="flex items-center justify-between gap-8">
+              <div className="border-b-2 border-[#0f2547] pb-2.5 mb-3 pt-0">
+                <div className="flex items-center justify-between gap-6">
                   <div className="shrink-0">
                     <img
                       src={logo}
@@ -3878,18 +3933,15 @@ const Institutions = () => {
                     />
                   </div>
 
-                  <div className="text-right space-y-0.5">
-                    <span className="inline-block bg-red-50 text-red-600 border border-red-200 text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
+                  <div className="text-right leading-tight space-y-1">
+                    <span className="inline-flex items-center justify-center bg-red-50 text-red-600 border border-red-200 text-[9px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full leading-none">
                       Official 2027 Institution &amp; Fee Prospectus
                     </span>
-                    <p className="text-[11px] font-extrabold text-[#0f2547] pt-0.5">
-                      (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com
+                    <p className="text-[11px] font-extrabold text-[#0f2547]">
+                      (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com &nbsp;|&nbsp; www.theraptoracademics.com
                     </p>
                     <p className="text-[10px] font-medium text-slate-600">
                       120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
-                    </p>
-                    <p className="text-[10px] font-bold text-[#0f2547]">
-                      www.theraptoracademics.com
                     </p>
                   </div>
                 </div>
@@ -4160,19 +4212,19 @@ const Institutions = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -12 }}
                       transition={{ duration: 0.3 }}
-                      className="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/90 overflow-hidden print:shadow-none print:border-0"
+                      className="bg-white rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/90 overflow-hidden print:overflow-visible print:shadow-none print:border-0"
                     >
-                      <div className="relative p-6 md:p-10 border-b border-slate-200 overflow-hidden print:p-0 print:pb-6">
+                      <div className="relative p-6 md:p-10 border-b border-slate-200 overflow-hidden print:overflow-visible print:px-1 print:pt-1 print:pb-4">
                         <div
                           className="absolute inset-0 bg-cover bg-center opacity-[0.10] pointer-events-none scale-105 print:hidden"
                           style={{ backgroundImage: `url(${activeCampusImage})` }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-white/75 pointer-events-none print:hidden" />
 
-                        <div className="relative z-10 space-y-6">
+                        <div className="relative z-10 space-y-6 print:space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             {activeCollege.seoCategory ? (
-                              <span className="inline-block text-xs font-extrabold text-red-600 uppercase tracking-widest bg-red-50/90 border border-red-100 px-3.5 py-1.5 rounded-full">
+                              <span className="inline-flex items-center justify-center text-xs font-extrabold text-red-600 uppercase tracking-widest bg-red-50/90 border border-red-100 px-3.5 py-1.5 rounded-full leading-snug">
                                 {to2027(activeCollege.seoCategory)}
                               </span>
                             ) : <div />}
@@ -4206,7 +4258,7 @@ const Institutions = () => {
                           </div>
 
                           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center print:flex print:items-center print:justify-between print:gap-6">
-                            <div className="xl:col-span-7 space-y-4 print:flex-1">
+                            <div className="xl:col-span-7 space-y-4 print:flex-1 print:space-y-2.5">
                               <h2 className="text-2xl md:text-4xl font-black text-[#0f2547] leading-tight print:text-2xl">
                                 {to2027(activeCollege.name)}
                               </h2>
@@ -4260,17 +4312,17 @@ const Institutions = () => {
                         </div>
                       </div>
 
-                      <div className="p-6 md:p-10 space-y-10 print:p-0 print:pt-6">
+                      <div className="p-6 md:p-10 space-y-10 print:p-0 print:pt-4 print:space-y-6">
                         <div>
                           <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#0f2547] mb-2.5">
                             About The Institution
                           </h3>
-                          <p className="text-slate-700 leading-relaxed text-sm md:text-base">
+                          <p className="text-slate-700 leading-relaxed text-sm md:text-base text-justify">
                             {to2027(activeCollege.about)}
                           </p>
 
                           {activeCollege.flagshipCourses && (
-                            <div className="mt-5 bg-red-50/70 border-l-4 border-red-600 p-4 md:p-5 rounded-r-2xl">
+                            <div className="mt-5 bg-red-50/70 border-l-4 border-red-600 p-4 md:p-5 rounded-r-2xl print:mt-3.5 print:p-3.5">
                               <span className="text-[11px] font-extrabold text-red-600 uppercase tracking-widest block">
                                 Flagship / Popular Courses (2027)
                               </span>
@@ -4283,11 +4335,11 @@ const Institutions = () => {
 
                         {activeCollege.highlights && (
                           <div>
-                            <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#0f2547] mb-4">
+                            <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#0f2547] mb-4 print:mb-3">
                               Key Admission Highlights (2027 Intakes)
                             </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:gap-3">
+                              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 print:p-3.5">
                                 <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider block">
                                   Intake (2027)
                                 </span>
@@ -4296,7 +4348,7 @@ const Institutions = () => {
                                 </p>
                               </div>
 
-                              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+                              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 print:p-3.5">
                                 <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider block">
                                   Eligibility &amp; Minimum Age
                                 </span>
@@ -4305,7 +4357,7 @@ const Institutions = () => {
                                 </p>
                               </div>
 
-                              <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                              <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 print:p-3.5">
                                 <span className="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider block">
                                   Gap Acceptance
                                 </span>
@@ -4314,7 +4366,7 @@ const Institutions = () => {
                                 </p>
                               </div>
 
-                              <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                              <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 print:p-3.5">
                                 <span className="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider block">
                                   Language Test
                                 </span>
@@ -4324,7 +4376,7 @@ const Institutions = () => {
                               </div>
 
                               {activeCollege.highlights.interview && (
-                                <div className="p-5 rounded-2xl bg-amber-50/80 border border-amber-200">
+                                <div className="p-5 rounded-2xl bg-amber-50/80 border border-amber-200 print:p-3.5">
                                   <span className="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider block">
                                     Interview Requirement
                                   </span>
@@ -4335,7 +4387,7 @@ const Institutions = () => {
                               )}
 
                               {activeCollege.highlights.applicationFee && (
-                                <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200">
+                                <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200 print:p-3.5">
                                   <span className="text-[11px] font-extrabold text-red-700 uppercase tracking-wider block">
                                     Application / Offer Fee
                                   </span>
@@ -4495,38 +4547,35 @@ const Institutions = () => {
           </tr>
         </tbody>
 
+        {/* PRINT-ONLY REPEATING FOOTER INSIDE TFOOT (GUARANTEED ON EVERY PAGE, ZERO OVERLAP) */}
         <tfoot className="hidden print:table-footer-group">
           <tr>
-            <td>
-              <div className="h-20" />
+            <td className="pt-3">
+              <div className="bg-slate-50 border-t-2 border-[#0f2547] px-3 py-2">
+                <div className="flex items-center justify-between gap-6">
+                  <div>
+                    <p className="text-[10.5px] font-black text-[#0f2547] leading-tight">
+                      The Raptor Academics — Overseas Education &amp; Malta Study Visa Consultants
+                    </p>
+                    <p className="text-[9.5px] text-slate-600 leading-tight mt-0.5">
+                      120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
+                    </p>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p className="text-[10px] font-extrabold text-[#0f2547] leading-tight">
+                      Helpline: (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com
+                    </p>
+                    <p className="text-[9px] text-slate-500 leading-tight mt-0.5">
+                      www.theraptoracademics.com &nbsp;•&nbsp; All fees in Euros (€) for 2027 intakes
+                    </p>
+                  </div>
+                </div>
+              </div>
             </td>
           </tr>
         </tfoot>
       </table>
-
-      <div className="hidden print:block raptor-print-footer pt-2">
-        <div className="bg-slate-50 border-t-2 border-[#0f2547] px-3 py-2.5">
-          <div className="flex items-center justify-between gap-6">
-            <div>
-              <p className="text-[11px] font-black text-[#0f2547]">
-                The Raptor Academics — Overseas Education &amp; Malta Study Visa Consultants
-              </p>
-              <p className="text-[10px] text-slate-600">
-                120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
-              </p>
-            </div>
-
-            <div className="text-right shrink-0">
-              <p className="text-[10px] font-extrabold text-[#0f2547]">
-                Helpline: (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com
-              </p>
-              <p className="text-[9.5px] text-slate-500">
-                www.theraptoracademics.com &nbsp;•&nbsp; All fees in Euros (€) for 2027 intakes
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <section
         id="quick-comparison-matrix"

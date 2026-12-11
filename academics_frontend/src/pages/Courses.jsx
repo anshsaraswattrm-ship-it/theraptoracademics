@@ -356,21 +356,21 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
   };
 
   return (
-    <div
-      id="course-modal-print-root"
-      data-lenis-prevent="true"
-      className="fixed inset-0 z-50 bg-[#071122]/80 backdrop-blur-md flex items-center justify-center p-3 md:p-6 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible print:backdrop-blur-none"
-    >
+    <div className="print:bg-white">
       <style>{`
         @media print {
           @page {
-            margin: 10mm;
+            margin: 8mm 10mm;
           }
           #courses-page-content {
             display: none !important;
           }
           html, body, #root {
+            width: 100% !important;
+            max-width: 100% !important;
             height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow: visible !important;
             background: #ffffff !important;
             -webkit-print-color-adjust: exact;
@@ -378,10 +378,15 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
           }
           #course-modal-print-root {
             position: static !important;
+            inset: auto !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             transform: none !important;
             filter: none !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            display: block !important;
           }
           #printable-course-modal {
             position: static !important;
@@ -397,14 +402,36 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
             margin: 0 !important;
             background: transparent !important;
           }
+          #course-print-table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            zoom: 0.88;
+          }
+          #course-print-table > thead > tr > td,
+          #course-print-table > tbody > tr > td,
+          #course-print-table > tfoot > tr > td {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 2px !important;
+            padding-right: 6px !important;
+            box-sizing: border-box !important;
+            overflow-wrap: break-word;
+          }
           #printable-course-scroll-body {
             max-height: none !important;
             height: auto !important;
             overflow: visible !important;
-            background: transparent !important;
+            background: #ffffff !important;
             padding: 0 !important;
           }
-          .course-print-footer {
+          .print-avoid-break,
+          #course-print-table table tbody tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+          .course-fixed-print-footer {
+            display: block !important;
             position: fixed !important;
             bottom: 0 !important;
             left: 0 !important;
@@ -419,7 +446,7 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
       {/* PRINT-ONLY REPEATING COPYRIGHT WATERMARK ACROSS EVERY PAGE */}
       <div
         aria-hidden="true"
-        className="hidden print:grid fixed inset-0 z-0 pointer-events-none select-none overflow-hidden grid-cols-3 gap-y-16 gap-x-8 p-6 opacity-[0.07]"
+        className="hidden print:grid fixed inset-0 z-0 pointer-events-none select-none overflow-hidden grid-cols-3 gap-y-16 gap-x-8 p-6 opacity-[0.06]"
       >
         {PRINT_WATERMARK_ITEMS.map((_, idx) => (
           <div
@@ -431,24 +458,24 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
         ))}
       </div>
 
-      {/* PRINT-ONLY FIXED BOTTOM FOOTER (SAME AS INSTITUTIONS PAGE) */}
-      <div className="hidden print:block course-print-footer pt-2">
-        <div className="bg-slate-50 border-t-2 border-[#0f2547] px-3 py-2.5">
+      {/* PRINT-ONLY FIXED BOTTOM FOOTER (PINNED TO BOTTOM OF EVERY PAGE, OUTSIDE TRANSFORMED CONTAINERS) */}
+      <div className="hidden print:block course-fixed-print-footer pt-1.5">
+        <div className="bg-slate-50 border-t-2 border-[#0f2547] px-3 py-2">
           <div className="flex items-center justify-between gap-6">
             <div>
-              <p className="text-[11px] font-black text-[#0f2547]">
+              <p className="text-[10px] font-black text-[#0f2547] leading-tight">
                 The Raptor Academics — Overseas Education &amp; Malta Study Visa Consultants
               </p>
-              <p className="text-[10px] text-slate-600">
+              <p className="text-[9px] text-slate-600 leading-tight mt-0.5">
                 120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
               </p>
             </div>
 
             <div className="text-right shrink-0">
-              <p className="text-[10px] font-extrabold text-[#0f2547]">
+              <p className="text-[9.5px] font-extrabold text-[#0f2547] leading-tight">
                 Helpline: (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com
               </p>
-              <p className="text-[9.5px] text-slate-500">
+              <p className="text-[8.5px] text-slate-500 leading-tight mt-0.5">
                 www.theraptoracademics.com &nbsp;•&nbsp; All fees in Euros (€) for 2027 intakes
               </p>
             </div>
@@ -456,295 +483,298 @@ const CourseDetailModal = ({ item, allCoursesList, onSelectCourse, onClose }) =>
         </div>
       </div>
 
-      <motion.div
-        id="printable-course-modal"
-        initial={{ opacity: 0, scale: 0.96, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 16 }}
-        transition={{ duration: 0.22 }}
-        className="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto relative z-10"
+      <div
+        id="course-modal-print-root"
+        data-lenis-prevent="true"
+        className="fixed inset-0 z-50 bg-[#071122]/80 backdrop-blur-md flex items-center justify-center p-3 md:p-6 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible print:backdrop-blur-none"
       >
-        <table className="w-full border-collapse flex flex-col max-h-[90vh] print:table print:max-h-none">
-          {/* PRINT-ONLY OFFICIAL LETTERHEAD HEADER (SAME AS INSTITUTIONS PAGE) */}
-          <thead className="hidden print:table-header-group">
-            <tr>
-              <td>
-                <div className="border-b-2 border-[#0f2547] pb-4 mb-5 pt-1">
-                  <div className="flex items-center justify-between gap-8">
-                    <div className="shrink-0">
-                      <img
-                        src={logo}
-                        alt="The Raptor Academics"
-                        className="h-14 w-auto object-contain"
-                      />
-                    </div>
+        <motion.div
+          id="printable-course-modal"
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.96, y: 16 }}
+          transition={{ duration: 0.22 }}
+          className="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto relative z-10"
+        >
+          <table id="course-print-table" className="w-full border-collapse flex flex-col max-h-[90vh] print:table print:max-h-none">
+            {/* PRINT-ONLY OFFICIAL LETTERHEAD HEADER (EXACT SAME AS INSTITUTIONS PAGE) */}
+            <thead className="hidden print:table-header-group">
+              <tr>
+                <td>
+                  <div className="border-b-2 border-[#0f2547] pb-2.5 mb-3 pt-0">
+                    <div className="flex items-center justify-between gap-6">
+                      <div className="shrink-0">
+                        <img
+                          src={logo}
+                          alt="The Raptor Academics"
+                          className="h-14 w-auto object-contain"
+                        />
+                      </div>
 
-                    <div className="text-right space-y-0.5">
-                      <span className="inline-block bg-red-50 text-red-600 border border-red-200 text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
-                        Official 2027 Course &amp; Fee Prospectus
-                      </span>
-                      <p className="text-[11px] font-extrabold text-[#0f2547] pt-0.5">
-                        (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com
-                      </p>
-                      <p className="text-[10px] font-medium text-slate-600">
-                        120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
-                      </p>
-                      <p className="text-[10px] font-bold text-[#0f2547]">
-                        www.theraptoracademics.com
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </thead>
-
-          <tbody className="flex flex-col flex-1 min-h-0 print:table-row-group">
-            <tr className="flex flex-col flex-1 min-h-0 print:table-row">
-              <td className="flex flex-col flex-1 min-h-0 p-0 print:table-cell">
-                <div className="bg-gradient-to-r from-[#0b1930] to-[#0f2547] text-white px-6 py-5 md:px-8 flex items-start justify-between gap-4 shrink-0 print:rounded-2xl print:mb-5">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">
-                        MQF/EQF {level}
-                      </span>
-                      <span className="bg-white/15 text-blue-100 text-[10px] font-bold px-3 py-1 rounded-full">
-                        {duration}
-                      </span>
-                      {feeInfo.payAfterVisa && (
-                        <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-3 py-1 rounded-full">
-                          ✓ Tuition After Visa Available
+                      <div className="text-right leading-tight space-y-1">
+                        <span className="inline-flex items-center justify-center bg-red-50 text-red-600 border border-red-200 text-[9px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full leading-none">
+                          Official 2027 Course &amp; Fee Prospectus
                         </span>
-                      )}
-                    </div>
-                    <h3 className="text-xl md:text-2xl font-black leading-snug">
-                      {formattedTitle}
-                    </h3>
-                    <p className="text-xs text-blue-200/85 font-semibold flex flex-wrap items-center gap-2">
-                      <span>{college.name.split('–')[0].trim()}</span>
-                      <span>•</span>
-                      <span>📍 {to2027(college.location)}</span>
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 print:hidden">
-                    <button
-                      type="button"
-                      onClick={handlePrintModal}
-                      className="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer"
-                      title="Print Syllabus & Details"
-                    >
-                      <FaPrint size={12} /> Print
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="w-9 h-9 rounded-full bg-white/10 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <FaTimes size={15} />
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  id="printable-course-scroll-body"
-                  ref={scrollContainerRef}
-                  data-lenis-prevent="true"
-                  className="p-6 md:p-8 overflow-y-auto overscroll-contain space-y-6 bg-[#f8fafc] flex-1"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                        Tuition Fee
-                      </span>
-                      <p className="text-lg font-black text-red-600 mt-1">{feeInfo.headline}</p>
-                      <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">{feeInfo.fullText}</p>
-                    </div>
-
-                    <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                        2027 Intake
-                      </span>
-                      <p className="text-sm font-extrabold text-[#0f2547] mt-1">
-                        {to2027(college.highlights?.intake || '2027 Intakes Open')}
-                      </p>
-                    </div>
-
-                    <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                        English / Gap Rule
-                      </span>
-                      <p className="text-xs font-bold text-slate-700 mt-1 leading-snug">
-                        {to2027(college.highlights?.ielts || 'No IELTS / PTE')} • Gap: {to2027(college.highlights?.gap || 'Flexible')}
-                      </p>
-                    </div>
-                  </div>
-
-                  {course.overview && (
-                    <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-2 flex items-center gap-2">
-                        <FaBookOpen className="text-red-600" /> Programme Overview
-                      </h4>
-                      <p className="text-sm text-slate-700 leading-relaxed">{to2027(course.overview)}</p>
-                    </div>
-                  )}
-
-                  {course.entryRequirements && course.entryRequirements.length > 0 && (
-                    <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3 flex items-center gap-2">
-                        <FaUserCheck className="text-emerald-600" /> Entry Requirements
-                      </h4>
-                      <ul className="space-y-2">
-                        {course.entryRequirements.map((req, idx) => (
-                          <li key={idx} className="text-xs md:text-sm text-slate-700 flex items-start gap-2">
-                            <FaCheckCircle className="text-emerald-600 mt-1 shrink-0" size={13} />
-                            <span>{to2027(req)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {course.modules && course.modules.length > 0 && (
-                    <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3">
-                        Core Curriculum &amp; Modules ({course.modules.length})
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                        {course.modules.map((mod, idx) => (
-                          <div
-                            key={idx}
-                            className="p-3 rounded-xl bg-slate-50 print:bg-slate-50/85 border border-slate-200/80 text-xs text-slate-800 font-semibold flex items-start gap-2.5"
-                          >
-                            <span className="w-5 h-5 rounded-full bg-[#0f2547] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                              {idx + 1}
-                            </span>
-                            <span>{to2027(mod)}</span>
-                          </div>
-                        ))}
+                        <p className="text-[11px] font-extrabold text-[#0f2547]">
+                          (+91) 72320 10105 &nbsp;|&nbsp; theraptoracademics@gmail.com &nbsp;|&nbsp; www.theraptoracademics.com
+                        </p>
+                        <p className="text-[10px] font-medium text-slate-600">
+                          120/64, New Sanganer Rd, Sector 12, Mansarovar, Jaipur, Rajasthan 302020
+                        </p>
                       </div>
                     </div>
-                  )}
+                  </div>
+                </td>
+              </tr>
+            </thead>
 
-                  {course.careers && course.careers.length > 0 && (
-                    <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3 flex items-center gap-2">
-                        <FaBriefcase className="text-red-600" /> Career Roles &amp; Expected Schengen Salaries
-                      </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200">
-                        <table className="w-full text-xs text-left">
-                          <thead className="bg-slate-100 text-[#0f2547] uppercase">
-                            <tr>
-                              <th className="p-3 font-extrabold">Role</th>
-                              <th className="p-3 font-extrabold">Sector / Focus</th>
-                              <th className="p-3 font-extrabold">Starting</th>
-                              <th className="p-3 font-extrabold">Mid / Senior</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            {course.careers.map((car, idx) => (
-                              <tr key={idx}>
-                                <td className="p-3 font-bold text-[#0f2547]">{to2027(car.role)}</td>
-                                <td className="p-3 text-slate-600">{to2027(car.sector || '-')}</td>
-                                <td className="p-3 font-extrabold text-emerald-700">{to2027(car.startSalary || car.salary || '-')}</td>
-                                <td className="p-3 font-bold text-slate-800">{to2027(car.midSalary || '-')}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-
-                  {similarInOtherColleges.length > 0 && (
-                    <div className="print:hidden bg-gradient-to-br from-[#eff6ff] to-white p-5 md:p-6 rounded-2xl border-2 border-blue-200/80 space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] flex items-center gap-2">
-                          <FaExchangeAlt className="text-red-600" /> Also Offered At These Malta Institutions ({level} • {similarInOtherColleges.length})
-                        </h4>
-                        <span className="text-[11px] font-bold text-blue-800 bg-white px-2.5 py-0.5 rounded-full border border-blue-200">
-                          Same {level} • Click to switch
+            <tbody className="flex flex-col flex-1 min-h-0 print:table-row-group">
+              <tr className="flex flex-col flex-1 min-h-0 print:table-row">
+                <td className="flex flex-col flex-1 min-h-0 p-0 print:table-cell">
+                  <div className="print-avoid-break bg-gradient-to-r from-[#0b1930] to-[#0f2547] text-white px-6 py-5 md:px-8 flex items-start justify-between gap-4 shrink-0 print:rounded-2xl print:mb-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">
+                          MQF/EQF {level}
                         </span>
+                        <span className="bg-white/15 text-blue-100 text-[10px] font-bold px-3 py-1 rounded-full">
+                          {duration}
+                        </span>
+                        {feeInfo.payAfterVisa && (
+                          <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-3 py-1 rounded-full">
+                            ✓ Tuition After Visa Available
+                          </span>
+                        )}
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {similarInOtherColleges.map((alt) => (
-                          <button
-                            key={alt.id}
-                            type="button"
-                            onClick={() => onSelectCourse(alt)}
-                            className="text-left bg-white hover:bg-[#0f2547] group/alt p-3.5 rounded-2xl border border-slate-200 hover:border-[#0f2547] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-1.5 cursor-pointer"
-                          >
-                            <div>
-                              <p className="text-xs font-extrabold text-[#0f2547] group-hover/alt:text-white truncate">
-                                {alt.collegeShortName}
-                              </p>
-                              <p className="text-[11px] font-semibold text-slate-500 group-hover/alt:text-blue-200 line-clamp-2 mt-0.5 leading-snug">
-                                {alt.formattedTitle}
-                              </p>
-                            </div>
-                            <div className="flex items-center justify-between gap-1 pt-1">
-                              <span className="text-[11px] font-black text-red-600 group-hover/alt:text-amber-300">
-                                {alt.feeInfo.headline}
-                              </span>
-                              <span className="text-[10px] font-extrabold text-blue-700 group-hover/alt:text-white inline-flex items-center gap-1">
-                                Switch <FaArrowRight size={8} />
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
+                      <h3 className="text-xl md:text-2xl font-black leading-snug">
+                        {formattedTitle}
+                      </h3>
+                      <p className="text-xs text-blue-200/85 font-semibold flex flex-wrap items-center gap-2">
+                        <span>{college.name.split('–')[0].trim()}</span>
+                        <span>•</span>
+                        <span>📍 {to2027(college.location)}</span>
+                      </p>
                     </div>
-                  )}
-                </div>
 
-                <div className="print:hidden px-6 py-4 md:px-8 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                  <Link
-                    to={`/institutions#${collegeSlug}`}
-                    onClick={onClose}
-                    className="text-xs font-extrabold text-[#0f2547] hover:text-red-600 underline flex items-center gap-1.5"
+                    <div className="flex items-center gap-2 shrink-0 print:hidden">
+                      <button
+                        type="button"
+                        onClick={handlePrintModal}
+                        className="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        title="Print Syllabus & Details"
+                      >
+                        <FaPrint size={12} /> Print
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="w-9 h-9 rounded-full bg-white/10 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <FaTimes size={15} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    id="printable-course-scroll-body"
+                    ref={scrollContainerRef}
+                    data-lenis-prevent="true"
+                    className="p-6 md:p-8 overflow-y-auto overscroll-contain space-y-6 print:space-y-4 bg-[#f8fafc] flex-1"
                   >
-                    Open Full {college.name.split('–')[0].trim()} Profile <FaArrowRight size={10} />
-                  </Link>
+                    <div className="print-avoid-break grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                          Tuition Fee
+                        </span>
+                        <p className="text-lg font-black text-red-600 mt-1">{feeInfo.headline}</p>
+                        <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 print:line-clamp-none">{feeInfo.fullText}</p>
+                      </div>
 
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handlePrintModal}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#0f2547] bg-slate-100 hover:bg-slate-200 flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <FaPrint size={11} /> Print
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-                    >
-                      Close
-                    </button>
-                    <Link
-                      to="/free-counselling"
-                      onClick={onClose}
-                      className="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl transition-colors flex items-center gap-1.5"
-                    >
-                      Apply For 2027 <FaArrowRight size={11} />
-                    </Link>
+                      <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                          2027 Intake
+                        </span>
+                        <p className="text-sm font-extrabold text-[#0f2547] mt-1">
+                          {to2027(college.highlights?.intake || '2027 Intakes Open')}
+                        </p>
+                      </div>
+
+                      <div className="bg-white print:bg-white/85 p-4 rounded-2xl border border-slate-200">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                          English / Gap Rule
+                        </span>
+                        <p className="text-xs font-bold text-slate-700 mt-1 leading-snug">
+                          {to2027(college.highlights?.ielts || 'No IELTS / PTE')} • Gap: {to2027(college.highlights?.gap || 'Flexible')}
+                        </p>
+                      </div>
+                    </div>
+
+                    {course.overview && (
+                      <div className="print-avoid-break bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-2 flex items-center gap-2">
+                          <FaBookOpen className="text-red-600" /> Programme Overview
+                        </h4>
+                        <p className="text-sm text-slate-700 leading-relaxed text-justify">{to2027(course.overview)}</p>
+                      </div>
+                    )}
+
+                    {course.entryRequirements && course.entryRequirements.length > 0 && (
+                      <div className="print-avoid-break bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3 flex items-center gap-2">
+                          <FaUserCheck className="text-emerald-600" /> Entry Requirements
+                        </h4>
+                        <ul className="space-y-2">
+                          {course.entryRequirements.map((req, idx) => (
+                            <li key={idx} className="print-avoid-break text-xs md:text-sm text-slate-700 flex items-start gap-2">
+                              <FaCheckCircle className="text-emerald-600 mt-1 shrink-0" size={13} />
+                              <span>{to2027(req)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {course.modules && course.modules.length > 0 && (
+                      <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3">
+                          Core Curriculum &amp; Modules ({course.modules.length})
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          {course.modules.map((mod, idx) => (
+                            <div
+                              key={idx}
+                              className="print-avoid-break p-3 rounded-xl bg-slate-50 print:bg-slate-50/85 border border-slate-200/80 text-xs text-slate-800 font-semibold flex items-start gap-2.5"
+                            >
+                              <span className="w-5 h-5 rounded-full bg-[#0f2547] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                                {idx + 1}
+                              </span>
+                              <span>{to2027(mod)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {course.careers && course.careers.length > 0 && (
+                      <div className="bg-white print:bg-white/85 p-5 rounded-2xl border border-slate-200">
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] mb-3 flex items-center gap-2">
+                          <FaBriefcase className="text-red-600" /> Career Roles &amp; Expected Schengen Salaries
+                        </h4>
+                        <div className="overflow-x-auto print:overflow-visible rounded-xl border border-slate-200">
+                          <table className="w-full text-xs text-left">
+                            <thead className="bg-slate-100 text-[#0f2547] uppercase">
+                              <tr>
+                                <th className="p-3 font-extrabold">Role</th>
+                                <th className="p-3 font-extrabold">Sector / Focus</th>
+                                <th className="p-3 font-extrabold">Starting</th>
+                                <th className="p-3 font-extrabold">Mid / Senior</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {course.careers.map((car, idx) => (
+                                <tr key={idx}>
+                                  <td className="p-3 font-bold text-[#0f2547]">{to2027(car.role)}</td>
+                                  <td className="p-3 text-slate-600">{to2027(car.sector || '-')}</td>
+                                  <td className="p-3 font-extrabold text-emerald-700">{to2027(car.startSalary || car.salary || '-')}</td>
+                                  <td className="p-3 font-bold text-slate-800">{to2027(car.midSalary || '-')}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {similarInOtherColleges.length > 0 && (
+                      <div className="print:hidden bg-gradient-to-br from-[#eff6ff] to-white p-5 md:p-6 rounded-2xl border-2 border-blue-200/80 space-y-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0f2547] flex items-center gap-2">
+                            <FaExchangeAlt className="text-red-600" /> Also Offered At These Malta Institutions ({level} • {similarInOtherColleges.length})
+                          </h4>
+                          <span className="text-[11px] font-bold text-blue-800 bg-white px-2.5 py-0.5 rounded-full border border-blue-200">
+                            Same {level} • Click to switch
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                          {similarInOtherColleges.map((alt) => (
+                            <button
+                              key={alt.id}
+                              type="button"
+                              onClick={() => onSelectCourse(alt)}
+                              className="text-left bg-white hover:bg-[#0f2547] group/alt p-3.5 rounded-2xl border border-slate-200 hover:border-[#0f2547] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-1.5 cursor-pointer"
+                            >
+                              <div>
+                                <p className="text-xs font-extrabold text-[#0f2547] group-hover/alt:text-white truncate">
+                                  {alt.collegeShortName}
+                                </p>
+                                <p className="text-[11px] font-semibold text-slate-500 group-hover/alt:text-blue-200 line-clamp-2 mt-0.5 leading-snug">
+                                  {alt.formattedTitle}
+                                </p>
+                              </div>
+                              <div className="flex items-center justify-between gap-1 pt-1">
+                                <span className="text-[11px] font-black text-red-600 group-hover/alt:text-amber-300">
+                                  {alt.feeInfo.headline}
+                                </span>
+                                <span className="text-[10px] font-extrabold text-blue-700 group-hover/alt:text-white inline-flex items-center gap-1">
+                                  Switch <FaArrowRight size={8} />
+                                </span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
 
-          {/* RESERVED BOTTOM SPACE ON EVERY PRINTED PAGE SO CONTENT NEVER OVERLAPS FOOTER */}
-          <tfoot className="hidden print:table-footer-group">
-            <tr>
-              <td>
-                <div className="h-20" />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </motion.div>
+                  <div className="print:hidden px-6 py-4 md:px-8 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                    <Link
+                      to={`/institutions#${collegeSlug}`}
+                      onClick={onClose}
+                      className="text-xs font-extrabold text-[#0f2547] hover:text-red-600 underline flex items-center gap-1.5"
+                    >
+                      Open Full {college.name.split('–')[0].trim()} Profile <FaArrowRight size={10} />
+                    </Link>
+
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handlePrintModal}
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#0f2547] bg-slate-100 hover:bg-slate-200 flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <FaPrint size={11} /> Print
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      >
+                        Close
+                      </button>
+                      <Link
+                        to="/free-counselling"
+                        onClick={onClose}
+                        className="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl transition-colors flex items-center gap-1.5"
+                      >
+                        Apply For 2027 <FaArrowRight size={11} />
+                      </Link>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+
+            {/* RESERVED BOTTOM SPACER ON EVERY PRINTED PAGE SO CONTENT NEVER OVERLAPS FIXED FOOTER */}
+            <tfoot className="hidden print:table-footer-group">
+              <tr>
+                <td>
+                  <div className="h-16" />
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </motion.div>
+      </div>
     </div>
   );
 };
@@ -824,7 +854,7 @@ const Courses = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans">
+    <div className="min-h-screen bg-[#f8fafc] font-sans print:bg-white">
       <SEO
         title="Study Abroad Courses for Indian Students | The Raptor Academics"
         description="Explore nursing, business, IT, hospitality and management courses abroad. Get expert guidance on course selection, university admissions and applications."

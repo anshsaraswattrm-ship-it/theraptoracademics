@@ -21,7 +21,7 @@ import RaptorChatWidget from './components/RaptorChatWidget';
 import Courses from './pages/Courses';
 import MaltaUpdates from './pages/MaltaUpdates';
 import BackToTop from './components/BackToTop';
-import AnniversaryPopup from './components/AnniversaryPopup';
+// import AnniversaryPopup from './components/AnniversaryPopup';
 import AdminDashboard from './pages/AdminDashboard';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -62,7 +62,7 @@ const App = () => {
       <BackToTop lenisRef={lenisRef} />
       <div className="w-full min-h-screen bg-gray-50 text-gray-900 font-sans cursor-default">
         {/* 10-Year Anniversary Zero College Application Fee Popup */}
-        <AnniversaryPopup />
+        {/* <AnniversaryPopup /> */}
 
         {/* Custom Magnetic Cursor + Mix-Blend-Difference + Particle Trail */}
         <CursorTrail />

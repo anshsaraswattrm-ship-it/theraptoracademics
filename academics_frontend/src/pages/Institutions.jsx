@@ -2709,53 +2709,127 @@ const extractCourseHeadlineFee = (course) => {
   return main;
 };
 
+const extractOverviewFullNonEuFee = (rawBreakdown = '', title = '') => {
+  const target = to2027(String(rawBreakdown || ''))
+    .replace(/\/\s*€\s?[\d,]+\s*\([^)]*\b(?:eu|eea)\b[^)]*\)/gi, '')
+    .trim();
+
+  if (!target || !/€/.test(target)) return '';
+
+  const formatEuro = (num) => `€${Math.round(num).toLocaleString('en-US')}`;
+
+  // 1. Explicit Total amount (e.g., "Total: €18,000", "€20,000 total", "€12,000 total")
+  const explicitTotalAfter = target.match(/(?:total\s*[:\-]?\s*)(€\s?[\d,]+)/i);
+  if (explicitTotalAfter) {
+    return formatEuro(Number(explicitTotalAfter[1].replace(/[^\d]/g, '')));
+  }
+  const explicitTotalBefore = target.match(/(€\s?[\d,]+)\s*(?:in\s+)?total\b/i);
+  if (explicitTotalBefore) {
+    return formatEuro(Number(explicitTotalBefore[1].replace(/[^\d]/g, '')));
+  }
+
+  // 2. Multi-stage breakdown (Year 1 + Year 2 + Year 3, or Year 1 + 6 Months) -> sum into full fee
+  const hasMultiStage =
+    /(?:year|yr)\s*1\b/i.test(target) &&
+    (/(?:year|yr)\s*2\b/i.test(target) || /6\s*months/i.test(target));
+
+  if (hasMultiStage) {
+    const stageMatches = [
+      ...target.matchAll(
+        /(?:(?:year|yr)\s*\d+|(?:final\s*)?6\s*months)\s*[:\-]?\s*€\s?([\d,]+)|€\s?([\d,]+)\s*\(\s*(?:year\s*\d+|final\s*6\s*months)\s*\)/gi
+      )
+    ];
+    if (stageMatches.length >= 2) {
+      const sum = stageMatches.reduce((acc, m) => {
+        const rawNum = m[1] || m[2] || '0';
+        return acc + (Number(rawNum.replace(/[^\d]/g, '')) || 0);
+      }, 0);
+      if (sum > 0) return formatEuro(sum);
+    }
+  }
+
+  // 3. Explicit addition (e.g., "€8,000 ... for Year 1 + €4,000")
+  if (/\+\s*€\s?[\d,]+/.test(target)) {
+    const nums = (target.match(/€\s?[\d,]+/g) || []).map(
+      (m) => Number(m.replace(/[^\d]/g, '')) || 0
+    );
+    if (nums.length >= 2) {
+      return formatEuro(nums.reduce((a, b) => a + b, 0));
+    }
+  }
+
+  // 4. Per-year rate on 3-year Bachelor / BA / BSc programmes -> multiply to full total fee
+  const perYearMatch = target.match(/(€\s?[\d,]+)\s*(?:\/\s*yr|\/\s*year|per\s*year)/i);
+  if (perYearMatch) {
+    const yearlyAmt = Number(perYearMatch[1].replace(/[^\d]/g, '')) || 0;
+    const isThreeYearBachelor =
+      /\b(?:bachelor|ba\b|b\.?sc|bba)\b/i.test(title) && !/top[-\s]*up/i.test(title);
+    if (yearlyAmt > 0) {
+      return formatEuro(yearlyAmt * (isThreeYearBachelor ? 3 : 1));
+    }
+  }
+
+  // 5. Range (e.g., "€6,500 – €7,000")
+  const rangeMatch = target.match(/€\s?[\d,]+\s*[-–]\s*€\s?[\d,]+/);
+  if (rangeMatch) {
+    return rangeMatch[0].replace(/\s*[-–]\s*/, ' – ');
+  }
+
+  // 6. Standard single Euro amount
+  const firstEuro = target.match(/€\s?[\d,]+/);
+  if (firstEuro) {
+    return formatEuro(Number(firstEuro[0].replace(/[^\d]/g, '')));
+  }
+
+  return '';
+};
+
 const parseTuitionSummaryBlocks = (summaryText = '') => {
   const clean = to2027(summaryText);
-  const parts = clean
-    .split(/\s*(?:\||;|•)\s*/)
+  const rawParts = clean
+    .split(/\s*(?:\||│|;|•)\s*/)
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const cards = [];
-  parts.forEach((part) => {
-    let payAfterVisaNote = '';
-    const parenMatch = part.match(/\(([^)]*pay[^)]*visa[^)]*)\)/i);
-    if (parenMatch) {
-      payAfterVisaNote = parenMatch[1].trim();
-    }
-    const textWithoutVisaParen = part.replace(/\([^)]*pay[^)]*visa[^)]*\)/gi, '').trim();
-
-    const colonIdx = textWithoutVisaParen.indexOf(':');
-    const title =
-      colonIdx > -1
-        ? textWithoutVisaParen.slice(0, colonIdx).trim()
-        : 'Program Tuition Fee';
-    const breakdown =
-      colonIdx > -1
-        ? textWithoutVisaParen.slice(colonIdx + 1).trim()
-        : textWithoutVisaParen;
-
-    const euroMatch = breakdown.match(/€\s?\d+(?:,\d{3})*(?:\s*[-–to]+\s*€?\s?\d+(?:,\d{3})*)?/i);
-    if (euroMatch) {
-      const amount = euroMatch[0].replace(/,+$/, '').trim();
-      const hasMultiYear = /yr\s*2|6\s*months|year\s*2/i.test(breakdown);
-
-      cards.push({
-        label: title,
-        amount,
-        subBreakdown: hasMultiYear ? breakdown : '',
-        payAfterVisaNote
-      });
+  // Merge continuation segments (Year 2, Year 3, 6 Months, Final 6 Months) into their parent program
+  const parts = [];
+  rawParts.forEach((part) => {
+    if (
+      parts.length > 0 &&
+      /^(?:year\s*[2-9]|yr\s*[2-9]|6\s*months|final\s*6\s*months)\b/i.test(part)
+    ) {
+      parts[parts.length - 1] = `${parts[parts.length - 1]} | ${part}`;
+    } else {
+      parts.push(part);
     }
   });
 
-  const formattedLines = parts.map((part) => {
-    const parenMatch = part.match(/\(([^)]*pay[^)]*visa[^)]*)\)/i);
-    if (parenMatch) {
-      const mainPart = part.replace(parenMatch[0], '').trim();
-      return { main: mainPart, subNote: `(${parenMatch[1].trim()})` };
+  const cards = [];
+  const formattedLines = [];
+
+  parts.forEach((part) => {
+    const visaMatch = part.match(/(pay(?:able)?\s+[^()]*?after\s+visa[^()]*)/i);
+    const payAfterVisaNote = visaMatch ? visaMatch[1].replace(/[–—-]\s*$/, '').trim() : '';
+
+    const colonIdx = part.indexOf(':');
+    const title =
+      colonIdx > -1 ? part.slice(0, colonIdx).trim() : 'Program Tuition Fee';
+    const breakdown = colonIdx > -1 ? part.slice(colonIdx + 1).trim() : part;
+
+    const fullAmount = extractOverviewFullNonEuFee(breakdown, title);
+    if (fullAmount) {
+      cards.push({
+        label: title,
+        amount: fullAmount,
+        subBreakdown: '',
+        payAfterVisaNote
+      });
+
+      formattedLines.push({
+        main: `${title}: ${fullAmount}`,
+        subNote: payAfterVisaNote ? `(${payAfterVisaNote})` : ''
+      });
     }
-    return { main: part, subNote: '' };
   });
 
   return { fullText: clean, cards, formattedLines };

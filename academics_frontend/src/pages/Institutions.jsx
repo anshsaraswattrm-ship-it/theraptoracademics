@@ -2784,6 +2784,71 @@ const extractOverviewFullNonEuFee = (rawBreakdown = '', title = '') => {
   return '';
 };
 
+const extractOverviewBreakdown = (rawBreakdown = '', fullAmount = '') => {
+  let text = to2027(String(rawBreakdown || ''))
+    // Remove EU/EEA alternative pricing
+    .replace(/\/\s*€\s?[\d,]+\s*\([^)]*\b(?:eu|eea)\b[^)]*\)/gi, '')
+    // Remove standalone (Non-EU) tag
+    .replace(/\(\s*non[-\s]*eu\s*\)/gi, '')
+    // Remove Pay-After-Visa phrase (rendered separately in the green badge)
+    .replace(/\(\s*pay(?:able)?\s+[^()]*?after\s+visa[^()]*\)/gi, '')
+    .replace(/[–—-]\s*pay(?:able)?\s+[^()]*?after\s+visa[^()]*/gi, '')
+    .replace(/\bpay(?:able)?\s+[^()]*?after\s+visa[^()]*/gi, '')
+    // Convert merged pipe separators into readable "+"
+    .replace(/\s*\|\s*/g, ' + ')
+    // Clean redundant "(Total: €18,000)" / "(€13,000 total)" / leading "€12,000 total" since card headline already shows total
+    .replace(/\(\s*(?:total\s*[:\-]?\s*)?€\s?[\d,]+\s*(?:in\s+)?total\s*\)/gi, '')
+    .replace(/\(\s*total\s*[:\-]?\s*€\s?[\d,]+\s*\)/gi, '')
+    .replace(/^€\s?[\d,]+\s*(?:in\s+)?total\s*/i, '')
+    // Tidy empty parens and whitespace
+    .replace(/\(\s*\)/g, '')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+([,.)])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[–—\-\s/+]+|[–—\-\s/+]+$/g, '')
+    .trim();
+
+  // Unwrap balanced outer parentheses like "(€4,000 enrolment + ...)"
+  if (text.startsWith('(') && text.endsWith(')')) {
+    const inner = text.slice(1, -1).trim();
+    let depth = 0;
+    let balanced = true;
+    for (const ch of inner) {
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth < 0) {
+          balanced = false;
+          break;
+        }
+      }
+    }
+    if (balanced && depth === 0) {
+      text = inner;
+    }
+  }
+
+  // Show multiplier clearly for multi-year per-year fees (e.g., "€6,100/yr × 3 Years", "€6,500/yr × 2 Years")
+  if (/^€\s?[\d,]+\s*\/\s*(?:yr|year)$/i.test(text)) {
+    const yearlyAmt = Number(text.replace(/[^\d]/g, '')) || 0;
+    const totalNum = Number(String(fullAmount).replace(/[^\d]/g, '')) || 0;
+    if (yearlyAmt > 0 && totalNum > yearlyAmt && totalNum % yearlyAmt === 0) {
+      const yrs = totalNum / yearlyAmt;
+      return `${text} × ${yrs} Years`;
+    }
+    return text;
+  }
+
+  // Avoid showing duplicate subBreakdown when it is identical to the headline amount
+  const normText = text.replace(/\s+/g, '').replace(/–/g, '-').toLowerCase();
+  const normFull = String(fullAmount || '').replace(/\s+/g, '').replace(/–/g, '-').toLowerCase();
+  if (!text || normText === normFull) {
+    return '';
+  }
+
+  return text;
+};
+
 const parseTuitionSummaryBlocks = (summaryText = '') => {
   const clean = to2027(summaryText);
   const rawParts = clean
@@ -2818,15 +2883,24 @@ const parseTuitionSummaryBlocks = (summaryText = '') => {
 
     const fullAmount = extractOverviewFullNonEuFee(breakdown, title);
     if (fullAmount) {
+      const subBreakdown = extractOverviewBreakdown(breakdown, fullAmount);
+
       cards.push({
         label: title,
         amount: fullAmount,
-        subBreakdown: '',
+        subBreakdown,
         payAfterVisaNote
       });
 
+      const hasInnerParens = /[()]/.test(subBreakdown);
+      const mainLine = subBreakdown
+        ? hasInnerParens
+          ? `${title}: ${fullAmount} — ${subBreakdown}`
+          : `${title}: ${fullAmount} (${subBreakdown})`
+        : `${title}: ${fullAmount}`;
+
       formattedLines.push({
-        main: `${title}: ${fullAmount}`,
+        main: mainLine,
         subNote: payAfterVisaNote ? `(${payAfterVisaNote})` : ''
       });
     }
